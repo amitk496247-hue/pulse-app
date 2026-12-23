@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "pulse",
-    "slug": "snack-6945b93d-44fd-4353-8897-37f2004f964b",
+    "slug": "pulse",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -11,7 +11,6 @@
     },
     "android": {
       "package": "com.amitkumar.pulse",
-      
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -22,6 +21,11 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "description": "Pulse 2"
+    "description": "Pulse 2",
+    "extra": {
+      "eas": {
+        "projectId": "4bf3d414-e3e8-4ff8-bd69-9d7393790b56"
+      }
+    }
   }
 }
