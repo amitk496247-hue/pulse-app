@@ -1,162 +1,178 @@
 import React, { useState } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView,
-  TouchableOpacity, TextInput, Modal, Alert, Image,
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  TextInput,
+  Modal,
+  Alert,
+  Image,
+  SafeAreaView,
+  StatusBar,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { Video } from 'expo-av';
+
 const LIGHT = {
-  bg: '#FFFFFF', card: '#F7FAF8',
-  border: '#E0EAE4',
-  text: '#111111', sub: '#666666',
+  bg: '#FFFFFF',
+  card: '#FFFFFF',
+  softBg: '#F4F6F5',
+  border: '#DBDBDB',
+  text: '#111111',
+  sub: '#737373',
   primary: '#159B65',
-  badgeBg: '#DCEFE4', inputBg: '#FFFFFF',
+  badgeBg: '#E6F5EE',
+  inputBg: '#FAFAFA',
 };
 
 const DARK = {
-  bg: '#0D1110', card: '#161C1A',
-  border: '#24302C',
-  text: '#FFFFFF', sub: '#A0B0AA',
+  bg: '#000000',
+  card: '#0D1110',
+  softBg: '#161C1A',
+  border: '#262B29',
+  text: '#FFFFFF',
+  sub: '#A0B0AA',
   primary: '#00E676',
-  badgeBg: '#123326', inputBg: '#1D2522',
+  badgeBg: '#123326',
+  inputBg: '#141918',
 };
+
 const INITIAL_STORIES = [
-  { id: '1', name: 'Your Story', bio: 'Pulse Founder | Vlogs', content: 'Welcome to Pulse!', image: null },
-  { id: '2', name: 'Amit', bio: 'Vlogs & Reels Creator', content: 'Naya vlog aa raha hai!', image: null },
-  { id: '3', name: 'Ravi', bio: 'Singer & Music Lover', content: 'New song teaser soon.', image: null },
-  { id: '4', name: 'Rahul', bio: 'Travel & Photography', content: 'Exploring new places.', image: null },
-  { id: '5', name: 'Vikas', bio: 'Gaming & Tech', content: 'Live tonight!', image: null },
-  { id: '6', name: 'Lalu', bio: 'Comedy & Desi Vibes', content: 'Desi comedy video.', image: null },
-];const USERS = {
-  'Pulse App': {
+  { id: '1', name: 'Your Story', bio: 'Pulse Creator | Daily Vlogs' },
+  { id: '2', name: 'Pulse App', bio: 'Official Pulse Community' },
+  { id: '3', name: 'Amit', bio: 'Vlogs & Reels Creator' },
+  { id: '4', name: 'Creator Hub', bio: 'Tips for small creators' },
+  { id: '5', name: 'Reels Zone', bio: 'Trending short videos' },
+];
 
-  
-        name: 'Pulse App',
-         
-    
-         bio: 'Creator | Vlogs & Reels | Pulse Founder',
-
-    followers: '1.4M',
-  },
-  'Creator Community': {
-    name: 'Creator Community',
-    bio: 'Sabhi creators ka apna manch!',
-    followers: '850K',
-  },
-};const INITIAL_POSTS = [
+const INITIAL_POSTS = [
   {
     id: '1',
-    user:    'Pulse App',
-
-    followers: '1.4M',
-    title: 'Welcome to Pulse!',
-    caption: 'Apna naya social media app ban raha hai! Story, Reels, Photo Upload aur Chat sab ready!',
+    user: 'Pulse App',
+    handle: '@pulse.official',
+    location: 'India',
+    title: 'Welcome to Pulse',
+    caption: 'Apna naya Instagram-style social media app ab bina error ke live hai. Share photos, stories aur reels!',
     image: null,
-    likes: 45200,
+    likes: 4520,
     liked: false,
-    following: false,
-    comments: ['Bahut badhiya app hai!', 'Dark aur White dono mast lag rahe hain!'],
+    saved: false,
+    following: true,
+    comments: [
+      { id: 'c1', user: 'Amit', text: 'Ekdam clean Instagram jaisa look hai!' },
+      { id: 'c2', user: 'Creator Hub', text: 'Bahut badhiya app bana hai.' },
+    ],
   },
   {
     id: '2',
-    user: 'Creator Community',
-    followers: '850K',
-    title: 'Creator Zone',
-    caption: 'Yahan sabhi creators apni HD videos aur photos share kar sakte hain.',
+    user: 'Amit Desi Vlogs',
+    handle: '@amitdesivlogsup36',
+    location: 'Coimbatore',
+    title: 'Daily Mini Vlog',
+    caption: 'Naye Pulse app par mera pehla post! Light aur Dark dono mode mast chal rahe hain.',
     image: null,
-    likes: 12400,
+    likes: 1280,
     liked: false,
+    saved: false,
     following: false,
-    comments: ['Awesome!'],
-  },
-];const INITIAL_REELS = [
-  {
-    id: 'r1',
-       user: 'Pulse App',
-    
-    title: 'Pulse Demo HD Reel',
-        uri: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-        
+    comments: [{ id: 'c3', user: 'Pulse App', text: 'Keep creating!' }],
   },
 ];
 
-const INITIAL_CHATS = [
-  { id: '1', name: 'Amit', msg: 'App kaisa lag raha hai?' },
-  { id: '2', name: 'Ravi', msg: 'Naya gaana upload kiya hai, dekho!' },
-  { id: '3', name: 'Rahul', msg: 'Bahut sahi design hai bhai.' },
+const INITIAL_REELS = [
+  {
+    id: 'r1',
+    user: '@pulse.official',
+    title: 'Welcome to Pulse Reels',
+    caption: 'Swipe ya Next button dabakar agla reel dekhein.',
+    likes: 15400,
+    liked: false,
+  },
+  {
+    id: 'r2',
+    user: '@amitdesivlogsup36',
+    title: 'Night Shift & Rainy Walk',
+    caption: 'Coimbatore ki baarish aur raat ka mini vlog.',
+    likes: 8920,
+    liked: false,
+  },
+  {
+    id: 'r3',
+    user: '@creatorhub',
+    title: '5 Tips for Viral Reels',
+    caption: 'Clean lighting, steady shot, aur achhi story!',
+    likes: 6340,
+    liked: false,
+  },
 ];
+
+const INITIAL_MESSAGES = [
+  { id: 'm1', user: 'Pulse App', text: 'Welcome to Pulse Chat! Yahan aap doston se baat kar sakte hain.' },
+  { id: 'm2', user: 'Creator Hub', text: 'Nayi post aur reels kab aa rahi hai?' },
+];
+
 export default function App() {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   const [tab, setTab] = useState('Home');
-  const [stories, setStories] = useState(INITIAL_STORIES);
   const [posts, setPosts] = useState(INITIAL_POSTS);
   const [reels, setReels] = useState(INITIAL_REELS);
   const [reelIndex, setReelIndex] = useState(0);
-  const [selectedUser, setSelectedUser] = useState(null);
-  const [storyView, setStoryView] = useState(null);
-  const [commentPostId, setCommentPostId] = useState(null);
-  const [commentText, setCommentText] = useState('');
+  const [messages, setMessages] = useState(INITIAL_MESSAGES);
+  const [chatText, setChatText] = useState('');
+
+  // Upload state
   const [newTitle, setNewTitle] = useState('');
   const [newCaption, setNewCaption] = useState('');
   const [newImage, setNewImage] = useState(null);
-  const [chatMsg, setChatMsg] = useState('');
-  const [chats, setChats] = useState(INITIAL_CHATS);
-  const theme = dark ? DARK : LIGHT;
+
+  // Modals
+  const [storyView, setStoryView] = useState(null);
+  const [commentPostId, setCommentPostId] = useState(null);
+  const [commentText, setCommentText] = useState('');
+
+  const T = dark ? DARK : LIGHT;
+
   const pickImage = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      return Alert.alert('Permission needed', 'Gallery se photo lene ke liye permission dein.');
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      quality: 0.8,
-    });
-    if (!result.canceled) {
-      setNewImage(result.assets[0].uri);
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        Alert.alert('Permission Needed', 'Gallery se photo chunne ke liye permission dein.');
+        return;
+      }
+      const res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        quality: 0.7,
+      });
+      if (!res.canceled && res.assets?.length) {
+        setNewImage(res.assets[0].uri);
+      }
+    } catch (e) {
+      Alert.alert('Pulse', 'Photo select karne mein dikkat aayi.');
     }
   };
 
-  const pickVideo = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      return Alert.alert('Permission needed', 'Gallery se video lene ke liye permission dein.');
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['videos'],
-      allowsEditing: false,
-      quality: 1,
-    });
-    if (!result.canceled) {
-      const vid = {
-        id: Date.now().toString(),
-        user: 'Amit Desi Vlogs UP 36',
-        title: newTitle || 'New HD Reel',
-        uri: result.assets[0].uri,
-      };
-      setReels([vid, ...reels]);
-      setReelIndex(0);
-      setNewTitle('');
-      setTab('Reels');
-    }
-  };
   const addPost = () => {
-    if (!newTitle.trim() && !newImage) {
-      return Alert.alert('Pulse', 'Title likhein ya photo chunein.');
+    if (!newTitle.trim() && !newCaption.trim() && !newImage) {
+      Alert.alert('Pulse', 'Title, caption ya photo mein se kuch dalein.');
+      return;
     }
-    const p = {
+    const item = {
       id: Date.now().toString(),
-      user: 'Amit Desi Vlogs UP 36',
-      followers: '1.4M',
-      title: newTitle || 'New Post',
-      caption: newCaption || 'Shared on Pulse',
+      user: 'Pulse App',
+      handle: '@pulse.official',
+      location: 'India',
+      title: newTitle.trim() || 'New Post',
+      caption: newCaption.trim() || 'Shared on Pulse',
       image: newImage,
       likes: 0,
       liked: false,
+      saved: false,
       following: false,
       comments: [],
     };
-    setPosts([p, ...posts]);
+    setPosts([item, ...posts]);
     setNewTitle('');
     setNewCaption('');
     setNewImage(null);
@@ -164,301 +180,395 @@ export default function App() {
   };
 
   const toggleLike = (id) => {
-    setPosts(posts.map(p =>
-      p.id === id
-        ? { ...p, liked: !p.liked, likes: p.liked ? p.likes - 1 : p.likes + 1 }
-        : p
-    ));
+    setPosts(
+      posts.map((p) =>
+        p.id === id ? { ...p, liked: !p.liked, likes: p.liked ? p.likes - 1 : p.likes + 1 } : p
+      )
+    );
+  };
+
+  const toggleSave = (id) => {
+    setPosts(posts.map((p) => (p.id === id ? { ...p, saved: !p.saved } : p)));
   };
 
   const toggleFollow = (id) => {
-    setPosts(posts.map(p =>
-      p.id === id ? { ...p, following: !p.following } : p
-    ));
+    setPosts(posts.map((p) => (p.id === id ? { ...p, following: !p.following } : p)));
   };
 
   const addComment = () => {
-    if (!commentText.trim()) return;
-    setPosts(posts.map(p =>
-      p.id === commentPostId
-        ? { ...p, comments: [...p.comments, commentText.trim()] }
-        : p
-    ));
+    if (!commentText.trim() || !commentPostId) return;
+    setPosts(
+      posts.map((p) =>
+        p.id === commentPostId
+          ? {
+              ...p,
+              comments: [
+                ...p.comments,
+                { id: Date.now().toString(), user: 'You', text: commentText.trim() },
+              ],
+            }
+          : p
+      )
+    );
     setCommentText('');
   };
 
-  const sendChat = () => {
-    if (!chatMsg.trim()) return;
-    setChats([...chats, { id: Date.now().toString(), name: 'You', msg: chatMsg.trim() }]);
-    setChatMsg('');
-  };  return (
-    <View style={[styles.container, { backgroundColor: theme.bg }]}>
-      <View style={[styles.header, { borderBottomColor: theme.border }]}>
-        <Text style={[styles.logo, { color: theme.primary }]}>Pulse</Text>
-        <TouchableOpacity
-          onPress={() => setDark(!dark)}
-          style={[styles.modeBtn, { backgroundColor: theme.badgeBg }]}
-        >
-          <Text style={{ color: theme.primary, fontWeight: '700', fontSize: 12 }}>
-            {dark ? '☀️ Light' : '🌙 Dark'}
-          </Text>
-        </TouchableOpacity>
+  const toggleReelLike = (id) => {
+    setReels(
+      reels.map((r) =>
+        r.id === id ? { ...r, liked: !r.liked, likes: r.liked ? r.likes - 1 : r.likes + 1 } : r
+      )
+    );
+  };
+
+  const sendMessage = () => {
+    if (!chatText.trim()) return;
+    setMessages([
+      ...messages,
+      { id: Date.now().toString(), user: 'You', text: chatText.trim() },
+    ]);
+    setChatText('');
+  };
+
+  const activePost = posts.find((p) => p.id === commentPostId);
+  const currentReel = reels[reelIndex];
+
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: T.bg }]}>
+      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} backgroundColor={T.bg} />
+
+      {/* Header */}
+      <View style={[styles.header, { borderBottomColor: T.border, backgroundColor: T.bg }]}>
+        <Text style={[styles.logo, { color: T.primary }]}>Pulse</Text>
+        <View style={styles.headerRight}>
+          <TouchableOpacity
+            onPress={() => setTab('Upload')}
+            style={[styles.iconPill, { backgroundColor: T.badgeBg }]}
+          >
+            <Text style={{ color: T.primary, fontWeight: '700', fontSize: 13 }}>+ Create</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setDark(!dark)}
+            style={[styles.modeBtn, { backgroundColor: T.softBg, borderColor: T.border }]}
+          >
+            <Text style={{ color: T.text, fontWeight: '600', fontSize: 12 }}>
+              {dark ? 'Light' : 'Dark'}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
+      {/* HOME TAB */}
       {tab === 'Home' && (
-        <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.storyRow}>
-            {stories.map(s => (
+        <ScrollView style={styles.body} contentContainerStyle={{ paddingBottom: 24 }}>
+          {/* Stories */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={[styles.storyRow, { borderBottomColor: T.border }]}
+          >
+            {INITIAL_STORIES.map((s) => (
               <TouchableOpacity
                 key={s.id}
-                onPress={() => setStoryView(s)}
                 style={styles.storyItem}
+                onPress={() => setStoryView(s)}
               >
-                <View style={[styles.storyRing, { borderColor: theme.primary }]}>
-                  <View style={[styles.storyCircle, { backgroundColor: theme.badgeBg }]}>
-                    <Text style={{ color: theme.primary, fontWeight: 'bold', fontSize: 18 }}>
+                <View style={[styles.storyRing, { borderColor: T.primary }]}>
+                  <View style={[styles.storyCircle, { backgroundColor: T.softBg }]}>
+                    <Text style={{ color: T.primary, fontSize: 20, fontWeight: '800' }}>
                       {s.name[0]}
                     </Text>
                   </View>
                 </View>
-                <Text style={[styles.storyName, { color: theme.text }]} numberOfLines={1}>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.storyName, { color: T.text }]}
+                >
                   {s.name}
                 </Text>
               </TouchableOpacity>
             ))}
           </ScrollView>
 
-          {posts.map(p => (
-            <View key={p.id} style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+          {/* Feed Posts */}
+          {posts.map((p) => (
+            <View
+              key={p.id}
+              style={[styles.card, { backgroundColor: T.card, borderBottomColor: T.border }]}
+            >
               <View style={styles.postHeader}>
-                <TouchableOpacity onPress={() => setSelectedUser(USERS[p.user] || { name: p.user, bio: 'Pulse Creator', followers: p.followers })}>
-                  <Text style={[styles.postUser, { color: theme.text }]}>{p.user}</Text>
-                  <Text style={{ color: theme.sub, fontSize: 11 }}>{p.followers} followers</Text>
-                </TouchableOpacity>
+                <View style={styles.postUserWrap}>
+                  <View style={[styles.avatarSmall, { backgroundColor: T.badgeBg }]}>
+                    <Text style={{ color: T.primary, fontWeight: '800' }}>{p.user[0]}</Text>
+                  </View>
+                  <View>
+                    <Text style={[styles.postUser, { color: T.text }]}>{p.user}</Text>
+                    <Text style={{ color: T.sub, fontSize: 11 }}>{p.location}</Text>
+                  </View>
+                </View>
                 <TouchableOpacity
                   onPress={() => toggleFollow(p.id)}
-                  style={[styles.followBtn, { backgroundColor: p.following ? theme.badgeBg : theme.primary }]}
+                  style={[
+                    styles.followBtn,
+                    {
+                      backgroundColor: p.following ? T.softBg : T.primary,
+                      borderColor: p.following ? T.border : T.primary,
+                    },
+                  ]}
                 >
-                  <Text style={{ color: p.following ? theme.primary : '#fff', fontWeight: '700', fontSize: 12 }}>
+                  <Text
+                    style={{
+                      color: p.following ? T.text : '#000',
+                      fontWeight: '700',
+                      fontSize: 12,
+                    }}
+                  >
                     {p.following ? 'Following' : 'Follow'}
                   </Text>
                 </TouchableOpacity>
               </View>
-              <Text style={[styles.postTitle, { color: theme.text }]}>{p.title}</Text>
-              <Text style={{ color: theme.sub, marginBottom: 8 }}>{p.caption}</Text>
-              {p.image && <Image source={{ uri: p.image }} style={styles.postImg} />}
-              <View style={styles.actionRow}>
-                <TouchableOpacity onPress={() => toggleLike(p.id)}>
-                  <Text style={{ color: p.liked ? '#E53935' : theme.text, fontWeight: '600' }}>
-                    {p.liked ? '❤️' : '🤍'} {p.likes}
+
+              {p.image ? (
+                <Image source={{ uri: p.image }} style={styles.postImg} />
+              ) : (
+                <View style={[styles.postPlaceholder, { backgroundColor: T.softBg, borderColor: T.border }]}>
+                  <Text style={{ color: T.primary, fontSize: 22, fontWeight: '800', marginBottom: 4 }}>
+                    {p.title}
                   </Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => setCommentPostId(p.id)}>
-                  <Text style={{ color: theme.text, fontWeight: '600' }}>
-                    💬 {p.comments.length}
+                  <Text style={{ color: T.sub, fontSize: 13, textAlign: 'center', paddingHorizontal: 16 }}>
+                    Pulse Feed Post
+                  </Text>
+                </View>
+              )}
+
+              <View style={styles.actionRow}>
+                <View style={styles.actionLeft}>
+                  <TouchableOpacity onPress={() => toggleLike(p.id)}>
+                    <Text style={[styles.actionText, { color: p.liked ? '#E53935' : T.text }]}>
+                      {p.liked ? '♥ Liked' : '♡ Like'}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => setCommentPostId(p.id)}>
+                    <Text style={[styles.actionText, { color: T.text }]}>
+                      Comment ({p.comments.length})
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+                <TouchableOpacity onPress={() => toggleSave(p.id)}>
+                  <Text style={[styles.actionText, { color: p.saved ? T.primary : T.sub }]}>
+                    {p.saved ? 'Saved' : 'Save'}
                   </Text>
                 </TouchableOpacity>
               </View>
+
+              <Text style={[styles.likesText, { color: T.text }]}>
+                {p.likes.toLocaleString()} likes
+              </Text>
+              <Text style={[styles.captionText, { color: T.text }]}>
+                <Text style={{ fontWeight: '700' }}>{p.user} </Text>
+                {p.caption}
+              </Text>
+              {p.comments.length > 0 && (
+                <TouchableOpacity onPress={() => setCommentPostId(p.id)}>
+                  <Text style={{ color: T.sub, fontSize: 12, marginTop: 4 }}>
+                    View all {p.comments.length} comments
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
           ))}
         </ScrollView>
       )}
 
+      {/* REELS TAB */}
       {tab === 'Reels' && (
         <View style={styles.reelsWrap}>
-          {reels.length > 0 && (
-            <View style={{ flex: 1, width: '100%' }}>
-              <Video
-                source={{ uri: reels[reelIndex].uri }}
-                style={{ flex: 1, width: '100%' }}
-                useNativeControls
-                resizeMode="contain"
-videoStyle={{ width: '100%', height: '100%', objectFit: 'contain' }}
-
-                
-                shouldPlay
-                isLooping
-              />
-              <View style={styles.reelOverlay}>
-                <Text style={styles.reelUser}>{reels[reelIndex].user}</Text>
-                <Text style={styles.reelTitle}>{reels[reelIndex].title}</Text>
-                <TouchableOpacity
-                  onPress={() => setReelIndex((reelIndex + 1) % reels.length)}
-                  style={styles.nextReelBtn}
-                >
-                  <Text style={{ color: '#fff', fontWeight: '700' }}>Next Reel ⏭</Text>
-                </TouchableOpacity>
-              </View>
+          <View style={styles.reelStage}>
+            <Text style={styles.reelBadge}>PULSE REELS</Text>
+            <Text style={styles.reelBigTitle}>{currentReel.title}</Text>
+            <Text style={styles.reelSub}>{currentReel.caption}</Text>
+          </View>
+          <View style={styles.reelOverlay}>
+            <View style={{ flex: 1, paddingRight: 12 }}>
+              <Text style={styles.reelUser}>{currentReel.user}</Text>
+              <Text style={styles.reelTitle}>{currentReel.caption}</Text>
+              <TouchableOpacity
+                onPress={() => setReelIndex((reelIndex + 1) % reels.length)}
+                style={[styles.nextReelBtn, { backgroundColor: T.primary }]}
+              >
+                <Text style={{ color: '#000', fontWeight: '800', fontSize: 13 }}>
+                  Next Reel →
+                </Text>
+              </TouchableOpacity>
             </View>
-          )}
+            <View style={styles.reelActions}>
+              <TouchableOpacity
+                onPress={() => toggleReelLike(currentReel.id)}
+                style={styles.reelActionBtn}
+              >
+                <Text style={{ color: currentReel.liked ? '#FF5252' : '#FFF', fontSize: 24 }}>
+                  {currentReel.liked ? '♥' : '♡'}
+                </Text>
+                <Text style={{ color: '#FFF', fontSize: 12, marginTop: 2 }}>
+                  {currentReel.likes}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         </View>
       )}
 
+      {/* UPLOAD TAB */}
       {tab === 'Upload' && (
-        <ScrollView style={styles.body}>
-          <Text style={[styles.sectionTitle, { color: theme.text }]}>Create Post / HD Reel</Text>
+        <ScrollView style={styles.body} contentContainerStyle={{ padding: 16 }}>
+          <Text style={[styles.sectionTitle, { color: T.text }]}>Nayi Post Share Karein</Text>
           <TextInput
             placeholder="Title likhein..."
-            placeholderTextColor={theme.sub}
+            placeholderTextColor={T.sub}
             value={newTitle}
             onChangeText={setNewTitle}
-            style={[styles.input, { backgroundColor: theme.inputBg, color: theme.text, borderColor: theme.border }]}
+            style={[styles.input, { backgroundColor: T.inputBg, color: T.text, borderColor: T.border }]}
           />
           <TextInput
             placeholder="Caption likhein..."
-            placeholderTextColor={theme.sub}
+            placeholderTextColor={T.sub}
             value={newCaption}
             onChangeText={setNewCaption}
-            style={[styles.input, { backgroundColor: theme.inputBg, color: theme.text, borderColor: theme.border }]}
+            multiline
+            style={[
+              styles.input,
+              { backgroundColor: T.inputBg, color: T.text, borderColor: T.border, height: 90, textAlignVertical: 'top' },
+            ]}
           />
-          <TouchableOpacity onPress={pickImage} style={[styles.primaryBtn, { backgroundColor: theme.badgeBg }]}>
-            <Text style={{ color: theme.primary, fontWeight: '700' }}>📷 Gallery se Photo chunein</Text>
+          <TouchableOpacity
+            onPress={pickImage}
+            style={[styles.secondaryBtn, { backgroundColor: T.badgeBg, borderColor: T.primary }]}
+          >
+            <Text style={{ color: T.primary, fontWeight: '700' }}>
+              {newImage ? 'Photo Selected (Change)' : 'Gallery se Photo Chunein'}
+            </Text>
           </TouchableOpacity>
-          {newImage && <Image source={{ uri: newImage }} style={styles.postImg} />}
-          <TouchableOpacity onPress={addPost} style={[styles.primaryBtn, { backgroundColor: theme.primary }]}>
-            <Text style={{ color: '#fff', fontWeight: '700' }}>✅ Post Share Karein</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={pickVideo} style={[styles.primaryBtn, { backgroundColor: '#1E88E5' }]}>
-            <Text style={{ color: '#fff', fontWeight: '700' }}>🎬 HD Reel Video Upload Karein</Text>
+          {newImage && <Image source={{ uri: newImage }} style={styles.previewImg} />}
+          <TouchableOpacity
+            onPress={addPost}
+            style={[styles.primaryBtn, { backgroundColor: T.primary }]}
+          >
+            <Text style={{ color: '#000', fontWeight: '800', fontSize: 15 }}>Publish Post</Text>
           </TouchableOpacity>
         </ScrollView>
-      )}      {tab === 'Chat' && (
-        <View style={styles.body}>
-          <Text style={[styles.sectionTitle, { color: theme.text }]}>Messages</Text>
+      )}
+
+      {/* CHAT TAB */}
+      {tab === 'Chat' && (
+        <View style={[styles.body, { padding: 14 }]}>
+          <Text style={[styles.sectionTitle, { color: T.text }]}>Pulse Direct Chat</Text>
           <ScrollView style={{ flex: 1 }}>
-            {chats.map(c => (
-              <View key={c.id} style={[styles.chatCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
-                <Text style={{ color: theme.primary, fontWeight: '700' }}>{c.name}</Text>
-                <Text style={{ color: theme.text, marginTop: 2 }}>{c.msg}</Text>
+            {messages.map((m) => (
+              <View
+                key={m.id}
+                style={[
+                  styles.chatCard,
+                  {
+                    backgroundColor: m.user === 'You' ? T.badgeBg : T.softBg,
+                    borderColor: m.user === 'You' ? T.primary : T.border,
+                    alignSelf: m.user === 'You' ? 'flex-end' : 'flex-start',
+                  },
+                ]}
+              >
+                <Text style={{ color: T.primary, fontWeight: '700', fontSize: 11 }}>{m.user}</Text>
+                <Text style={{ color: T.text, fontSize: 14, marginTop: 2 }}>{m.text}</Text>
               </View>
             ))}
           </ScrollView>
           <View style={styles.chatInputRow}>
             <TextInput
               placeholder="Message likhein..."
-              placeholderTextColor={theme.sub}
-              value={chatMsg}
-              onChangeText={setChatMsg}
-              style={[styles.input, { flex: 1, marginBottom: 0, backgroundColor: theme.inputBg, color: theme.text, borderColor: theme.border }]}
+              placeholderTextColor={T.sub}
+              value={chatText}
+              onChangeText={setChatText}
+              style={[
+                styles.input,
+                { flex: 1, marginBottom: 0, backgroundColor: T.inputBg, color: T.text, borderColor: T.border },
+              ]}
             />
-            <TouchableOpacity onPress={sendChat} style={[styles.sendBtn, { backgroundColor: theme.primary }]}>
-              <Text style={{ color: '#fff', fontWeight: '700' }}>Send</Text>
+            <TouchableOpacity
+              onPress={sendMessage}
+              style={[styles.sendBtn, { backgroundColor: T.primary }]}
+            >
+              <Text style={{ color: '#000', fontWeight: '800' }}>Send</Text>
             </TouchableOpacity>
           </View>
         </View>
       )}
 
+      {/* PROFILE TAB */}
       {tab === 'Profile' && (
-        <ScrollView style={styles.body}>
-          <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, alignItems: 'center' }]}>
-            <View style={[styles.profileAvatar, { backgroundColor: theme.badgeBg }]}>
-              <Text style={{ color: theme.primary, fontSize: 28, fontWeight: 'bold' }}>A</Text>
+        <ScrollView style={styles.body} contentContainerStyle={{ padding: 16 }}>
+          <View style={styles.profileTop}>
+            <View style={[styles.profileAvatar, { backgroundColor: T.primary }]}>
+              <Text style={{ color: '#000', fontSize: 32, fontWeight: '900' }}>P</Text>
             </View>
-            <Text style={[styles.sectionTitle, { color: theme.text, marginTop: 8 }]}>Amit Desi Vlogs UP 36</Text>
-            <Text style={{ color: theme.sub, textAlign: 'center' }}>Creator | Vlogs & Reels | Pulse Founder</Text>
-            <Text style={{ color: theme.primary, fontWeight: '700', marginTop: 6 }}>1.4M Followers • {posts.length} Posts</Text>
+            <View style={styles.statsRow}>
+              <View style={styles.statBox}>
+                <Text style={[styles.statNum, { color: T.text }]}>{posts.length}</Text>
+                <Text style={[styles.statLabel, { color: T.sub }]}>Posts</Text>
+              </View>
+              <View style={styles.statBox}>
+                <Text style={[styles.statNum, { color: T.text }]}>1.4K</Text>
+                <Text style={[styles.statLabel, { color: T.sub }]}>Followers</Text>
+              </View>
+              <View style={styles.statBox}>
+                <Text style={[styles.statNum, { color: T.text }]}>180</Text>
+                <Text style={[styles.statLabel, { color: T.sub }]}>Following</Text>
+              </View>
+            </View>
+          </View>
+          <Text style={[styles.profileName, { color: T.text }]}>Pulse App</Text>
+          <Text style={{ color: T.sub, fontSize: 13, marginBottom: 14 }}>
+            Creator Community • Vlogs, Reels & Photos
+          </Text>
+          <View style={styles.grid}>
+            {posts.map((p) => (
+              <View
+                key={p.id}
+                style={[styles.gridItem, { backgroundColor: T.softBg, borderColor: T.border }]}
+              >
+                {p.image ? (
+                  <Image source={{ uri: p.image }} style={styles.gridImg} />
+                ) : (
+                  <Text
+                    numberOfLines={2}
+                    style={{ color: T.primary, fontSize: 11, fontWeight: '700', textAlign: 'center', padding: 6 }}
+                  >
+                    {p.title}
+                  </Text>
+                )}
+              </View>
+            ))}
           </View>
         </ScrollView>
       )}
 
-      <View style={[styles.nav, { backgroundColor: theme.card, borderTopColor: theme.border }]}>
-        {['Home', 'Reels', 'Upload', 'Chat', 'Profile'].map(t => (
-          <TouchableOpacity key={t} onPress={() => setTab(t)} style={styles.navItem}>
-            <Text style={{ color: tab === t ? theme.primary : theme.sub, fontWeight: tab === t ? '800' : '500', fontSize: 12 }}>
-              {t}
+      {/* Bottom Navigation */}
+      <View style={[styles.nav, { backgroundColor: T.bg, borderTopColor: T.border }]}>
+        {['Home', 'Reels', 'Upload', 'Chat', 'Profile'].map((item) => (
+          <TouchableOpacity
+            key={item}
+            onPress={() => setTab(item)}
+            style={styles.navItem}
+          >
+            <Text
+              style={{
+                color: tab === item ? T.primary : T.sub,
+                fontWeight: tab === item ? '800' : '600',
+                fontSize: 13,
+              }}
+            >
+              {item}
             </Text>
           </TouchableOpacity>
         ))}
       </View>
 
-      <Modal visible={!!storyView} transparent animationType="fade">
-        <View style={styles.modalBg}>
-          <View style={[styles.modalCard, { backgroundColor: theme.card }]}>
-            <Text style={[styles.sectionTitle, { color: theme.primary }]}>{storyView?.name}</Text>
-            <Text style={{ color: theme.sub, marginBottom: 8 }}>{storyView?.bio}</Text>
-            <Text style={{ color: theme.text, fontSize: 16, marginBottom: 16 }}>{storyView?.content}</Text>
-            <TouchableOpacity onPress={() => setStoryView(null)} style={[styles.primaryBtn, { backgroundColor: theme.primary }]}>
-              <Text style={{ color: '#fff', fontWeight: '700' }}>Close</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-
-      <Modal visible={!!selectedUser} transparent animationType="fade">
-        <View style={styles.modalBg}>
-          <View style={[styles.modalCard, { backgroundColor: theme.card }]}>
-            <Text style={[styles.sectionTitle, { color: theme.text }]}>{selectedUser?.name}</Text>
-            <Text style={{ color: theme.sub, marginBottom: 6 }}>{selectedUser?.bio}</Text>
-            <Text style={{ color: theme.primary, fontWeight: '700', marginBottom: 16 }}>{selectedUser?.followers} Followers</Text>
-            <TouchableOpacity onPress={() => setSelectedUser(null)} style={[styles.primaryBtn, { backgroundColor: theme.primary }]}>
-              <Text style={{ color: '#fff', fontWeight: '700' }}>Close</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-
-      <Modal visible={!!commentPostId} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={[styles.modalCard, { backgroundColor: theme.card }]}>
-            <Text style={[styles.sectionTitle, { color: theme.text }]}>Comments</Text>
-            <ScrollView style={{ maxHeight: 150, marginBottom: 10 }}>
-              {(posts.find(p => p.id === commentPostId)?.comments || []).map((cm, i) => (
-                <Text key={i} style={{ color: theme.text, paddingVertical: 4 }}>• {cm}</Text>
-              ))}
-            </ScrollView>
-            <TextInput
-              placeholder="Comment likhein..."
-              placeholderTextColor={theme.sub}
-              value={commentText}
-              onChangeText={setCommentText}
-              style={[styles.input, { backgroundColor: theme.inputBg, color: theme.text, borderColor: theme.border }]}
-            />
-            <TouchableOpacity onPress={addComment} style={[styles.primaryBtn, { backgroundColor: theme.primary }]}>
-              <Text style={{ color: '#fff', fontWeight: '700' }}>Add Comment</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => setCommentPostId(null)} style={[styles.primaryBtn, { backgroundColor: theme.badgeBg }]}>
-              <Text style={{ color: theme.primary, fontWeight: '700' }}>Close</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-    </View>
-  );
-}
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  header: { paddingTop: 42, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  logo: { fontSize: 24, fontWeight: '900' },
-  modeBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20 },
-  body: { flex: 1, padding: 12 },
-  storyRow: { marginBottom: 12 },
-  storyItem: { alignItems: 'center', marginRight: 12, width: 64 },
-  storyRing: { borderWidth: 2, borderRadius: 32, padding: 2 },
-  storyCircle: { width: 52, height: 52, borderRadius: 26, justifyContent: 'center', alignItems: 'center' },
-  storyName: { fontSize: 11, marginTop: 4 },
-  card: { borderWidth: 1, borderRadius: 14, padding: 12, marginBottom: 12 },
-  postHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  postUser: { fontWeight: '700', fontSize: 14 },
-  followBtn: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 16 },
-  postTitle: { fontSize: 16, fontWeight: '700', marginBottom: 4 },
-  postImg: { width: '100%', height: 220, borderRadius: 10, marginVertical: 8 },
-  actionRow: { flexDirection: 'row', gap: 20, marginTop: 6 },
-  reelsWrap: { flex: 1, backgroundColor: '#000' },
-  reelOverlay: { position: 'absolute', bottom: 20, left: 16, right: 16 },
-  reelUser: { color: '#fff', fontWeight: '800', fontSize: 16 },
-  reelTitle: { color: '#eee', marginBottom: 10 },
-  nextReelBtn: { backgroundColor: 'rgba(0,0,0,0.6)', padding: 10, borderRadius: 10, alignSelf: 'flex-start' },
-  sectionTitle: { fontSize: 18, fontWeight: '800', marginBottom: 10 },
-  input: { borderWidth: 1, borderRadius: 10, padding: 10, marginBottom: 10 },
-  primaryBtn: { padding: 12, borderRadius: 10, alignItems: 'center', marginBottom: 10 },
-  chatCard: { borderWidth: 1, borderRadius: 10, padding: 10, marginBottom: 8 },
-  chatInputRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 8 },
-  sendBtn: { paddingHorizontal: 16, paddingVertical: 12, borderRadius: 10 },
-  profileAvatar: { width: 70, height: 70, borderRadius: 35, justifyContent: 'center', alignItems: 'center' },
-  nav: { flexDirection: 'row', borderTopWidth: 1, paddingVertical: 12 },
-  navItem: { flex: 1, alignItems: 'center' },
-  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: 20 },
-  modalCard: { borderRadius: 16, padding: 18 },
-});
-
-
+      {/* Story Modal */}
+      <Modal visible={!!storyView} transparen
