@@ -571,4 +571,24 @@ export default function App() {
       </View>
 
       {/* Story Modal */}
-      <Modal visible={!!storyView} transparen
+            <Modal visible={!!storyView} transparent animationType="fade">
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', justifyContent: 'center', alignItems: 'center' }}>
+          <TouchableOpacity
+            onPress={() => setStoryView(null)}
+            style={{ position: 'absolute', top: 50, right: 20, padding: 10 }}
+          >
+            <Text style={{ color: '#fff', fontSize: 24, fontWeight: 'bold' }}>✕</Text>
+          </TouchableOpacity>
+          {storyView && (
+            <Image
+              source={{ uri: storyView.image || storyView }}
+              style={{ width: '90%', height: '75%', borderRadius: 16 }}
+              resizeMode="contain"
+            />
+          )}
+        </View>
+      </Modal>
+    </SafeAreaView>
+  );
+}
+
