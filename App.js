@@ -11,10 +11,11 @@ import {
   Image,
   SafeAreaView,
   StatusBar,
+  Platform,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 
-const LIGHT = {
+const T = {
   bg: '#FFFFFF',
   card: '#FFFFFF',
   softBg: '#F4F6F5',
@@ -26,18 +27,6 @@ const LIGHT = {
   inputBg: '#FAFAFA',
 };
 
-const DARK = {
-  bg: '#000000',
-  card: '#0D1110',
-  softBg: '#161C1A',
-  border: '#262B29',
-  text: '#FFFFFF',
-  sub: '#A0B0AA',
-  primary: '#00E676',
-  badgeBg: '#123326',
-  inputBg: '#141918',
-};
-
 const INITIAL_STORIES = [
   { id: '1', name: 'Your Story', bio: 'Pulse Creator | Daily Vlogs' },
   { id: '2', name: 'Pulse App', bio: 'Official Pulse Community' },
@@ -45,7 +34,6 @@ const INITIAL_STORIES = [
   { id: '4', name: 'Creator Hub', bio: 'Tips for small creators' },
   { id: '5', name: 'Reels Zone', bio: 'Trending short videos' },
 ];
-
 const INITIAL_POSTS = [
   {
     id: '1',
@@ -70,7 +58,7 @@ const INITIAL_POSTS = [
     handle: '@amitdesivlogsup36',
     location: 'Coimbatore',
     title: 'Daily Mini Vlog',
-    caption: 'Naye Pulse app par mera pehla post! Light aur Dark dono mode mast chal rahe hain.',
+    caption: 'Naye Pulse app par mera pehla post! Ekdam Instagram jaisa saaf look.',
     image: null,
     likes: 1280,
     liked: false,
@@ -86,6 +74,7 @@ const INITIAL_REELS = [
     user: '@pulse.official',
     title: 'Welcome to Pulse Reels',
     caption: 'Next button dabakar agla reel dekhein.',
+    audio: 'Pulse Original Audio',
     likes: 15400,
     liked: false,
   },
@@ -94,6 +83,7 @@ const INITIAL_REELS = [
     user: '@amitdesivlogsup36',
     title: 'Night Shift & Rainy Walk',
     caption: 'Coimbatore ki baarish aur raat ka mini vlog.',
+    audio: 'Rainy Lo-Fi Beats',
     likes: 8920,
     liked: false,
   },
@@ -102,6 +92,7 @@ const INITIAL_REELS = [
     user: '@creatorhub',
     title: '5 Tips for Viral Reels',
     caption: 'Clean lighting, steady shot, aur achhi story!',
+    audio: 'Trending Vlog Music',
     likes: 6340,
     liked: false,
   },
@@ -111,9 +102,7 @@ const INITIAL_MESSAGES = [
   { id: 'm1', user: 'Pulse App', text: 'Welcome to Pulse Chat! Yahan aap doston se baat kar sakte hain.' },
   { id: 'm2', user: 'Creator Hub', text: 'Nayi post aur reels kab aa rahi hai?' },
 ];
-
 export default function App() {
-  const [dark, setDark] = useState(false);
   const [tab, setTab] = useState('Home');
   const [posts, setPosts] = useState(INITIAL_POSTS);
   const [reels, setReels] = useState(INITIAL_REELS);
@@ -130,8 +119,6 @@ export default function App() {
   const [storyView, setStoryView] = useState(null);
   const [commentPostId, setCommentPostId] = useState(null);
   const [commentText, setCommentText] = useState('');
-
-  const T = dark ? DARK : LIGHT;
 
   const pickImage = async () => {
     try {
@@ -233,33 +220,39 @@ export default function App() {
   const activePost = posts.find((p) => p.id === commentPostId);
   const currentReel = reels[reelIndex];
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: T.bg }]}>
-      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} backgroundColor={T.bg} />
+    <SafeAreaView
+      style={[
+        styles.container,
+        {
+          backgroundColor: T.bg,
+          paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 0,
+        },
+      ]}
+    >
+      <StatusBar barStyle="dark-content" backgroundColor={T.bg} />
 
-      {/* Header */}
+      {/* Header (बिना चाँद वाले बटन के) */}
       <View style={[styles.header, { borderBottomColor: T.border, backgroundColor: T.bg }]}>
         <Text style={[styles.logo, { color: T.primary }]}>Pulse</Text>
         <View style={styles.headerRight}>
-          <TouchableOpacity
-            onPress={() => setTab('Upload')}
-            style={[styles.iconPill, { backgroundColor: T.badgeBg }]}
-          >
-            <Text style={{ color: T.primary, fontWeight: '700', fontSize: 13 }}>+ Create</Text>
+          <TouchableOpacity onPress={() => setTab('Upload')} style={styles.headerIconBtn}>
+            <Text style={{ color: T.text, fontSize: 22, fontWeight: '600' }}>＋</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={() => setDark(!dark)}
-            style={[styles.modeBtn, { backgroundColor: T.softBg, borderColor: T.border }]}
+            onPress={() => Alert.alert('Notifications', 'Abhi koi nayi notification nahi hai.')}
+            style={styles.headerIconBtn}
           >
-            <Text style={{ color: T.text, fontWeight: '600', fontSize: 12 }}>
-              {dark ? 'Light' : 'Dark'}
-            </Text>
+            <Text style={{ color: T.text, fontSize: 20 }}>♡</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => setTab('Chat')} style={styles.headerIconBtn}>
+            <Text style={{ fontSize: 18 }}>💬</Text>
           </TouchableOpacity>
         </View>
       </View>
 
       {/* HOME TAB */}
       {tab === 'Home' && (
-        <ScrollView style={styles.body} contentContainerStyle={{ paddingBottom: 24 }}>
+        <ScrollView style={styles.body} contentContainerStyle={{ paddingBottom: 20 }}>
           {/* Stories */}
           <ScrollView
             horizontal
@@ -274,7 +267,7 @@ export default function App() {
               >
                 <View style={[styles.storyRing, { borderColor: T.primary }]}>
                   <View style={[styles.storyCircle, { backgroundColor: T.softBg }]}>
-                    <Text style={{ color: T.primary, fontSize: 20, fontWeight: '800' }}>
+                    <Text style={{ color: T.primary, fontSize: 18, fontWeight: '800' }}>
                       {s.name[0]}
                     </Text>
                   </View>
@@ -316,7 +309,7 @@ export default function App() {
                     style={{
                       color: p.following ? T.text : '#FFFFFF',
                       fontWeight: '700',
-                      fontSize: 12,
+                      fontSize: 11,
                     }}
                   >
                     {p.following ? 'Following' : 'Follow'}
@@ -328,10 +321,10 @@ export default function App() {
                 <Image source={{ uri: p.image }} style={styles.postImg} />
               ) : (
                 <View style={[styles.postPlaceholder, { backgroundColor: T.softBg, borderColor: T.border }]}>
-                  <Text style={{ color: T.primary, fontSize: 22, fontWeight: '800', marginBottom: 4 }}>
+                  <Text style={{ color: T.primary, fontSize: 20, fontWeight: '800', marginBottom: 4 }}>
                     {p.title}
                   </Text>
-                  <Text style={{ color: T.sub, fontSize: 13, textAlign: 'center', paddingHorizontal: 16 }}>
+                  <Text style={{ color: T.sub, fontSize: 12, textAlign: 'center', paddingHorizontal: 16 }}>
                     Pulse Feed Post
                   </Text>
                 </View>
@@ -340,19 +333,20 @@ export default function App() {
               <View style={styles.actionRow}>
                 <View style={styles.actionLeft}>
                   <TouchableOpacity onPress={() => toggleLike(p.id)}>
-                    <Text style={[styles.actionText, { color: p.liked ? '#E53935' : T.text }]}>
-                      {p.liked ? '♥ Liked' : '♡ Like'}
+                    <Text style={[styles.actionIcon, { color: p.liked ? '#E53935' : T.text }]}>
+                      {p.liked ? '♥' : '♡'}
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => setCommentPostId(p.id)}>
-                    <Text style={[styles.actionText, { color: T.text }]}>
-                      Comment ({p.comments.length})
-                    </Text>
+                    <Text style={[styles.actionIcon, { color: T.text }]}>💬</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => Alert.alert('Share', 'Post link share karne ke liye taiyar hai.')}>
+                    <Text style={[styles.actionIcon, { color: T.text }]}>↗</Text>
                   </TouchableOpacity>
                 </View>
                 <TouchableOpacity onPress={() => toggleSave(p.id)}>
-                  <Text style={[styles.actionText, { color: p.saved ? T.primary : T.sub }]}>
-                    {p.saved ? 'Saved' : 'Save'}
+                  <Text style={[styles.actionIcon, { color: p.saved ? T.primary : T.text }]}>
+                    {p.saved ? '★' : '☆'}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -366,7 +360,7 @@ export default function App() {
               </Text>
               {p.comments.length > 0 && (
                 <TouchableOpacity onPress={() => setCommentPostId(p.id)}>
-                  <Text style={{ color: T.sub, fontSize: 12, marginTop: 4 }}>
+                  <Text style={{ color: T.sub, fontSize: 12, marginTop: 3, paddingHorizontal: 14 }}>
                     View all {p.comments.length} comments
                   </Text>
                 </TouchableOpacity>
@@ -375,7 +369,6 @@ export default function App() {
           ))}
         </ScrollView>
       )}
-
       {/* REELS TAB */}
       {tab === 'Reels' && (
         <View style={styles.reelsWrap}>
@@ -385,14 +378,22 @@ export default function App() {
             <Text style={styles.reelSub}>{currentReel.caption}</Text>
           </View>
           <View style={styles.reelOverlay}>
-            <View style={{ flex: 1, paddingRight: 12 }}>
+            <View style={{ flex: 1, paddingRight: 16 }}>
               <Text style={styles.reelUser}>{currentReel.user}</Text>
               <Text style={styles.reelTitle}>{currentReel.caption}</Text>
+              <TouchableOpacity
+                onPress={() => Alert.alert('Reel Audio', `Selected: ${currentReel.audio}`)}
+                style={styles.audioPill}
+              >
+                <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '600' }}>
+                  🎵 {currentReel.audio}
+                </Text>
+              </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setReelIndex((reelIndex + 1) % reels.length)}
                 style={[styles.nextReelBtn, { backgroundColor: T.primary }]}
               >
-                <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>
+                <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 12 }}>
                   Next Reel →
                 </Text>
               </TouchableOpacity>
@@ -402,12 +403,26 @@ export default function App() {
                 onPress={() => toggleReelLike(currentReel.id)}
                 style={styles.reelActionBtn}
               >
-                <Text style={{ color: currentReel.liked ? '#FF5252' : '#FFF', fontSize: 24 }}>
+                <Text style={{ color: currentReel.liked ? '#FF5252' : '#FFF', fontSize: 26 }}>
                   {currentReel.liked ? '♥' : '♡'}
                 </Text>
-                <Text style={{ color: '#FFF', fontSize: 12, marginTop: 2 }}>
+                <Text style={{ color: '#FFF', fontSize: 11, marginTop: 2 }}>
                   {currentReel.likes}
                 </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => Alert.alert('Comments', 'Reels comments jaldi aa rahe hain.')}
+                style={styles.reelActionBtn}
+              >
+                <Text style={{ color: '#FFF', fontSize: 22 }}>💬</Text>
+                <Text style={{ color: '#FFF', fontSize: 11, marginTop: 2 }}>Chat</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => Alert.alert('Share', 'Reel share link ready.')}
+                style={styles.reelActionBtn}
+              >
+                <Text style={{ color: '#FFF', fontSize: 22 }}>↗</Text>
+                <Text style={{ color: '#FFF', fontSize: 11, marginTop: 2 }}>Share</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -453,7 +468,6 @@ export default function App() {
           </TouchableOpacity>
         </ScrollView>
       )}
-
       {/* CHAT TAB */}
       {tab === 'Chat' && (
         <View style={[styles.body, { padding: 14 }]}>
@@ -502,7 +516,7 @@ export default function App() {
         <ScrollView style={styles.body} contentContainerStyle={{ padding: 16 }}>
           <View style={styles.profileTop}>
             <View style={[styles.profileAvatar, { backgroundColor: T.primary }]}>
-              <Text style={{ color: '#FFFFFF', fontSize: 32, fontWeight: '900' }}>P</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 30, fontWeight: '900' }}>P</Text>
             </View>
             <View style={styles.statsRow}>
               <View style={styles.statBox}>
@@ -544,22 +558,31 @@ export default function App() {
           </View>
         </ScrollView>
       )}
+
       {/* Bottom Navigation */}
       <View style={[styles.nav, { backgroundColor: T.bg, borderTopColor: T.border }]}>
-        {['Home', 'Reels', 'Upload', 'Chat', 'Profile'].map((item) => (
+        {[
+          { id: 'Home', icon: '🏠' },
+          { id: 'Reels', icon: '🎬' },
+          { id: 'Upload', icon: '➕' },
+          { id: 'Chat', icon: '💬' },
+          { id: 'Profile', icon: '👤' },
+        ].map((item) => (
           <TouchableOpacity
-            key={item}
-            onPress={() => setTab(item)}
+            key={item.id}
+            onPress={() => setTab(item.id)}
             style={styles.navItem}
           >
+            <Text style={{ fontSize: 18 }}>{item.icon}</Text>
             <Text
               style={{
-                color: tab === item ? T.primary : T.sub,
-                fontWeight: tab === item ? '800' : '600',
-                fontSize: 13,
+                color: tab === item.id ? T.primary : T.sub,
+                fontWeight: tab === item.id ? '800' : '600',
+                fontSize: 10,
+                marginTop: 2,
               }}
             >
-              {item}
+              {item.id}
             </Text>
           </TouchableOpacity>
         ))}
@@ -637,7 +660,6 @@ export default function App() {
     </SafeAreaView>
   );
 }
-
 const styles = StyleSheet.create({
   container: { flex: 1 },
   body: { flex: 1 },
@@ -645,55 +667,54 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     borderBottomWidth: 1,
   },
-  logo: { fontSize: 24, fontWeight: '900', letterSpacing: 0.5 },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  iconPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20 },
-  modeBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 1 },
-  storyRow: { paddingVertical: 12, paddingLeft: 12, borderBottomWidth: 1 },
-  storyItem: { alignItems: 'center', marginRight: 14, width: 68 },
+  logo: { fontSize: 22, fontWeight: '900', letterSpacing: 0.4 },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  headerIconBtn: { padding: 4 },
+  storyRow: { paddingVertical: 10, paddingLeft: 12, borderBottomWidth: 1 },
+  storyItem: { alignItems: 'center', marginRight: 12, width: 62 },
   storyRing: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     borderWidth: 2,
     justifyContent: 'center',
     alignItems: 'center',
   },
   storyCircle: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  storyName: { fontSize: 11, marginTop: 4, fontWeight: '600' },
-  card: { paddingVertical: 14, borderBottomWidth: 1 },
+  storyName: { fontSize: 10, marginTop: 3, fontWeight: '600' },
+  card: { paddingVertical: 10, borderBottomWidth: 1 },
   postHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    marginBottom: 10,
+    paddingHorizontal: 12,
+    marginBottom: 8,
   },
-  postUserWrap: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  postUserWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   avatarSmall: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  postUser: { fontSize: 14, fontWeight: '700' },
-  followBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 8, borderWidth: 1 },
-  postImg: { width: '100%', height: 280, resizeMode: 'cover' },
+  postUser: { fontSize: 13, fontWeight: '700' },
+  followBtn: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8, borderWidth: 1 },
+  postImg: { width: '100%', height: 240, resizeMode: 'cover' },
   postPlaceholder: {
-    height: 200,
-    marginHorizontal: 14,
-    borderRadius: 12,
+    height: 165,
+    marginHorizontal: 12,
+    borderRadius: 10,
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
@@ -703,12 +724,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 14,
-    paddingTop: 10,
+    paddingTop: 8,
   },
-  actionLeft: { flexDirection: 'row', gap: 16 },
-  actionText: { fontSize: 14, fontWeight: '700' },
-  likesText: { fontSize: 13, fontWeight: '700', paddingHorizontal: 14, marginTop: 6 },
-  captionText: { fontSize: 14, paddingHorizontal: 14, marginTop: 4, lineHeight: 20 },
+  actionLeft: { flexDirection: 'row', gap: 16, alignItems: 'center' },
+  actionIcon: { fontSize: 21, fontWeight: '600' },
+  likesText: { fontSize: 13, fontWeight: '700', paddingHorizontal: 14, marginTop: 4 },
+  captionText: { fontSize: 13, paddingHorizontal: 14, marginTop: 3, lineHeight: 18 },
   reelsWrap: { flex: 1, backgroundColor: '#111111', justifyContent: 'space-between' },
   reelStage: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24 },
   reelBadge: {
@@ -716,22 +737,30 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '800',
     letterSpacing: 1.5,
-    marginBottom: 12,
+    marginBottom: 10,
   },
-  reelBigTitle: { color: '#FFFFFF', fontSize: 26, fontWeight: '900', textAlign: 'center' },
-  reelSub: { color: '#CCCCCC', fontSize: 14, textAlign: 'center', marginTop: 8 },
+  reelBigTitle: { color: '#FFFFFF', fontSize: 24, fontWeight: '900', textAlign: 'center' },
+  reelSub: { color: '#CCCCCC', fontSize: 13, textAlign: 'center', marginTop: 8 },
   reelOverlay: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    padding: 18,
-    paddingBottom: 24,
+    padding: 16,
+    paddingBottom: 20,
   },
   reelUser: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
-  reelTitle: { color: '#E0E0E0', fontSize: 13, marginTop: 4, marginBottom: 12 },
-  nextReelBtn: { alignSelf: 'flex-start', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
-  reelActions: { alignItems: 'center' },
-  reelActionBtn: { alignItems: 'center', padding: 6 },
+  reelTitle: { color: '#E0E0E0', fontSize: 13, marginTop: 4, marginBottom: 8 },
+  audioPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 14,
+    marginBottom: 10,
+  },
+  nextReelBtn: { alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20 },
+  reelActions: { alignItems: 'center', gap: 14 },
+  reelActionBtn: { alignItems: 'center', padding: 4 },
   sectionTitle: { fontSize: 18, fontWeight: '800', marginBottom: 12 },
   input: {
     borderWidth: 1,
@@ -761,9 +790,9 @@ const styles = StyleSheet.create({
   sendBtn: { paddingHorizontal: 18, paddingVertical: 12, borderRadius: 10 },
   profileTop: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   profileAvatar: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 68,
+    height: 68,
+    borderRadius: 34,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
@@ -787,10 +816,10 @@ const styles = StyleSheet.create({
   nav: {
     flexDirection: 'row',
     borderTopWidth: 1,
-    paddingVertical: 10,
+    paddingVertical: 8,
     justifyContent: 'space-around',
   },
-  navItem: { paddingHorizontal: 10, paddingVertical: 4 },
+  navItem: { alignItems: 'center', paddingHorizontal: 10, paddingVertical: 2 },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.75)',
