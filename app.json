@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "splash": {
-      "backgroundColor": "#111111"
+      "backgroundColor": "#FFFFFF"
     },
     "ios": {
       "supportsTablet": true
@@ -14,7 +14,7 @@
     "android": {
       "package": "com.amitkumar.pulse"
     },
-    "description": "Pulse 2",
+    "description": "Pulse - Social Media App",
     "extra": {
       "eas": {
         "projectId": "4bf3d414-e3e8-4ff8-bd69-9d7393790b56"
