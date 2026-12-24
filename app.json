@@ -1,10 +1,13 @@
 {
   "expo": {
-    "name": "pulse",
+    "name": "Pulse",
     "slug": "pulse",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#111111"
+    },
     "ios": {
       "supportsTablet": true
     },
