@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { supabase } from './supabase';
 import {
   View,
   Text,
@@ -34,6 +35,7 @@ const INITIAL_STORIES = [
   { id: '4', name: 'Creator Hub', bio: 'Tips for small creators' },
   { id: '5', name: 'Reels Zone', bio: 'Trending short videos' },
 ];
+
 const INITIAL_POSTS = [
   {
     id: '1',
@@ -101,8 +103,7 @@ const INITIAL_REELS = [
 const INITIAL_MESSAGES = [
   { id: 'm1', user: 'Pulse App', text: 'Welcome to Pulse Chat! Yahan aap doston se baat kar sakte hain.' },
   { id: 'm2', user: 'Creator Hub', text: 'Nayi post aur reels kab aa rahi hai?' },
-];
-export default function App() {
+];export default function App() {
   const [tab, setTab] = useState('Home');
   const [posts, setPosts] = useState(INITIAL_POSTS);
   const [reels, setReels] = useState(INITIAL_REELS);
@@ -120,6 +121,37 @@ export default function App() {
   const [commentPostId, setCommentPostId] = useState(null);
   const [commentText, setCommentText] = useState('');
 
+  // Supabase se posts load karna
+  useEffect(() => {
+    const loadPosts = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('posts')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (!error && data && data.length > 0) {
+          const formatted = data.map((item) => ({
+            id: String(item.id),
+            user: item.username || 'Pulse App',
+            handle: '@pulse.user',
+            location: item.location || 'India',
+            title: item.title || 'Pulse Post',
+            caption: item.caption || '',
+            image: item.image_url || null,
+            likes: item.likes || 0,
+            liked: false,
+            saved: false,
+            following: false,
+            comments: [],
+          }));
+          setPosts(formatted);
+        }
+      } catch (err) {
+        // Default posts dikhte rahenge
+      }
+    };
+    loadPosts();
+  }, []);
   const pickImage = async () => {
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -140,18 +172,20 @@ export default function App() {
     }
   };
 
-  const addPost = () => {
+  const addPost = async () => {
     if (!newTitle.trim() && !newCaption.trim() && !newImage) {
       Alert.alert('Pulse', 'Title, caption ya photo mein se kuch dalein.');
       return;
     }
+    const postTitle = newTitle.trim() || 'New Post';
+    const postCaption = newCaption.trim() || 'Shared on Pulse';
     const item = {
       id: Date.now().toString(),
       user: 'Pulse App',
       handle: '@pulse.official',
       location: 'India',
-      title: newTitle.trim() || 'New Post',
-      caption: newCaption.trim() || 'Shared on Pulse',
+      title: postTitle,
+      caption: postCaption,
       image: newImage,
       likes: 0,
       liked: false,
@@ -160,6 +194,18 @@ export default function App() {
       comments: [],
     };
     setPosts([item, ...posts]);
+    try {
+      await supabase.from('posts').insert([
+        {
+          username: 'Pulse App',
+          title: postTitle,
+          caption: postCaption,
+          image_url: newImage,
+        },
+      ]);
+    } catch (e) {
+      // Offline hone par bhi post dikhegi
+    }
     setNewTitle('');
     setNewCaption('');
     setNewImage(null);
@@ -217,6 +263,15 @@ export default function App() {
     setChatText('');
   };
 
+  const startCall = (type) => {
+    Alert.alert(
+      type === 'video' ? 'Pulse Video Call' : 'Pulse Audio Call',
+      type === 'video'
+        ? 'Video call feature jald hi connect hoga. Abhi UI button ready hai!'
+        : 'Audio call feature jald hi connect hoga. Abhi UI button ready hai!'
+    );
+  };
+
   const activePost = posts.find((p) => p.id === commentPostId);
   const currentReel = reels[reelIndex];
   return (
@@ -231,7 +286,7 @@ export default function App() {
     >
       <StatusBar barStyle="dark-content" backgroundColor={T.bg} />
 
-      {/* Header (बिना चाँद वाले बटन के) */}
+      {/* Header */}
       <View style={[styles.header, { borderBottomColor: T.border, backgroundColor: T.bg }]}>
         <Text style={[styles.logo, { color: T.primary }]}>Pulse</Text>
         <View style={styles.headerRight}>
@@ -468,10 +523,28 @@ export default function App() {
           </TouchableOpacity>
         </ScrollView>
       )}
-      {/* CHAT TAB */}
+      {/* CHAT TAB (Audio & Video Call बटन के साथ) */}
       {tab === 'Chat' && (
         <View style={[styles.body, { padding: 14 }]}>
-          <Text style={[styles.sectionTitle, { color: T.text }]}>Pulse Direct Chat</Text>
+          <View style={styles.chatTopBar}>
+            <Text style={[styles.sectionTitle, { color: T.text, marginBottom: 0 }]}>
+              Pulse Direct Chat
+            </Text>
+            <View style={styles.callBtns}>
+              <TouchableOpacity
+                onPress={() => startCall('audio')}
+                style={[styles.callBtn, { backgroundColor: T.badgeBg, borderColor: T.primary }]}
+              >
+                <Text style={{ fontSize: 16 }}>📞</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => startCall('video')}
+                style={[styles.callBtn, { backgroundColor: T.badgeBg, borderColor: T.primary }]}
+              >
+                <Text style={{ fontSize: 16 }}>📹</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
           <ScrollView style={{ flex: 1 }}>
             {messages.map((m) => (
               <View
@@ -558,7 +631,6 @@ export default function App() {
           </View>
         </ScrollView>
       )}
-
       {/* Bottom Navigation */}
       <View style={[styles.nav, { backgroundColor: T.bg, borderTopColor: T.border }]}>
         {[
@@ -779,6 +851,21 @@ const styles = StyleSheet.create({
   },
   previewImg: { width: '100%', height: 220, borderRadius: 12, marginBottom: 12 },
   primaryBtn: { borderRadius: 10, paddingVertical: 13, alignItems: 'center' },
+  chatTopBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  callBtns: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  callBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   chatCard: {
     maxWidth: '80%',
     padding: 10,
@@ -867,3 +954,4 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
 });
+
