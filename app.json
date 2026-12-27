@@ -4,10 +4,11 @@
     "slug": "pulse",
     "version": "1.0.0",
     "icon": "./icon.png",
-    
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "splash": {
+      "image": "./icon.png",
+      "resizeMode": "contain",
       "backgroundColor": "#FFFFFF"
     },
     "ios": {
