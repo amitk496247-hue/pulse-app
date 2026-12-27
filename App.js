@@ -38,6 +38,7 @@ const DEFAULT_MUSIC = [
   { id: 'm3', title: 'Morning Vlog', artist: 'Creator Circle' },
   { id: 'm4', title: 'Chill Acoustic', artist: 'Pulse Audio' },
 ];
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('Home');
   const [stories, setStories] = useState(DEFAULT_STORIES);
@@ -78,7 +79,7 @@ export default function App() {
 
   const [chatText, setChatText] = useState('');
   const [messages, setMessages] = useState([
-    { id: 'c1', sender: 'Pulse Bot', text: 'Welcome to Pulse Chat! 👋', mine: false },
+    { id: 'c1', sender: 'Pulse Bot', text: 'Welcome to Pulse Chat!', mine: false },
   ]);
 
   useEffect(() => {
@@ -102,7 +103,10 @@ export default function App() {
           music: p.music || null,
           isWelcome: false,
         }));
-        setPosts((prev) => [...formatted, ...prev.filter((item) => item.id === 'p1' || item.id === 'p2')]);
+        setPosts((prev) => [
+          ...formatted,
+          ...prev.filter((item) => item.id === 'p1' || item.id === 'p2'),
+        ]);
       }
     } catch (e) {}
 
@@ -132,6 +136,7 @@ export default function App() {
       }
     } catch (e) {}
   };
+
   const handleAddStory = async () => {
     try {
       const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -175,7 +180,6 @@ export default function App() {
       Alert.alert('Error', 'Could not open gallery.');
     }
   };
-
   const handlePickPostImage = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) {
@@ -191,6 +195,7 @@ export default function App() {
       setPickedImage(result.assets[0].uri);
     }
   };
+
   const handleCreatePost = async () => {
     if (!pickedImage && !caption.trim()) {
       Alert.alert('Empty Post', 'Please pick a photo or write a caption first.');
@@ -198,7 +203,10 @@ export default function App() {
     }
 
     setUploading(true);
-    const musicLabel = selectedMusic ? `${selectedMusic.title} - ${selectedMusic.artist}` : null;
+    const musicLabel = selectedMusic
+      ? `${selectedMusic.title} - ${selectedMusic.artist || 'Unknown Artist'}`
+      : null;
+
     const newPost = {
       id: 'post_' + Date.now(),
       username: 'Amit Kumar',
@@ -236,7 +244,11 @@ export default function App() {
     setPosts((prev) =>
       prev.map((item) =>
         item.id === id
-          ? { ...item, liked: !item.liked, likes: item.liked ? item.likes - 1 : item.likes + 1 }
+          ? {
+              ...item,
+              liked: !item.liked,
+              likes: item.liked ? item.likes - 1 : item.likes + 1,
+            }
           : item
       )
     );
@@ -357,6 +369,7 @@ export default function App() {
       ))}
     </ScrollView>
   );
+
   const renderUpload = () => (
     <ScrollView contentContainerStyle={styles.uploadContainer}>
       <Text style={styles.sectionTitle}>Create New Post</Text>
@@ -384,7 +397,7 @@ export default function App() {
       <TouchableOpacity style={styles.musicPickerBtn} onPress={() => setMusicModalVisible(true)}>
         <Ionicons name="musical-notes" size={20} color={GREEN} />
         <Text style={styles.musicPickerText}>
-          {selectedMusic ? `${selectedMusic.title} - ${selectedMusic.artist}` : 'Select Music'}
+          {selectedMusic ? `${selectedMusic.title} - ${selectedMusic.artist || 'Unknown Artist'}` : 'Select Music'}
         </Text>
         <Ionicons name="chevron-forward" size={18} color={GRAY} />
       </TouchableOpacity>
@@ -407,7 +420,7 @@ export default function App() {
       <TouchableOpacity style={styles.musicPickerBtn} onPress={() => setMusicModalVisible(true)}>
         <Ionicons name="musical-notes" size={20} color={GREEN} />
         <Text style={styles.musicPickerText}>
-          {selectedMusic ? `Playing: ${selectedMusic.title}` : 'Browse Music Library'}
+          {selectedMusic ? `Selected: ${selectedMusic.title}` : 'Browse Music Library'}
         </Text>
       </TouchableOpacity>
     </View>
@@ -499,6 +512,7 @@ export default function App() {
       </View>
     </Modal>
   );
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
@@ -548,6 +562,7 @@ export default function App() {
     </SafeAreaView>
   );
 }
+
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: LIGHT_BG, paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0 },
   topHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: BORDER },
@@ -559,68 +574,68 @@ const styles = StyleSheet.create({
   storyImage: { width: 56, height: 56, borderRadius: 28 },
   storyInitial: { fontSize: 20, fontWeight: '700', color: GREEN },
   plusBadge: { position: 'absolute', bottom: -2, right: -2, width: 22, height: 22, borderRadius: 11, backgroundColor: GREEN, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: '#FFFFFF' },
-  storyLabel: { marginTop: 6, fontSize: 11, color: DARK },
-  postCard: { borderBottomWidth: 1, borderBottomColor: BORDER, paddingBottom: 12 },
+  storyLabel: { fontSize: 11, color: DARK, marginTop: 4, textAlign: 'center' },
+  postCard: { backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: BORDER, marginBottom: 8 },
   postHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 12 },
-  postUserRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  avatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#DCFCE7', justifyContent: 'center', alignItems: 'center' },
-  avatarText: { fontSize: 16, fontWeight: '700', color: GREEN },
+  postUserRow: { flexDirection: 'row', alignItems: 'center' },
+  avatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: GREEN, justifyContent: 'center', alignItems: 'center', marginRight: 10 },
+  avatarText: { color: '#FFFFFF', fontWeight: '700', fontSize: 16 },
   username: { fontSize: 14, fontWeight: '700', color: DARK },
   location: { fontSize: 12, color: GRAY },
-  followBtn: { backgroundColor: GREEN, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 8 },
-  followingBtn: { backgroundColor: '#F3F4F6', borderWidth: 1, borderColor: BORDER },
-  followText: { color: '#FFFFFF', fontWeight: '600', fontSize: 13 },
+  followBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 6, backgroundColor: GREEN },
+  followingBtn: { backgroundColor: '#F3F4F6' },
+  followText: { color: '#FFFFFF', fontWeight: '600', fontSize: 12 },
   followingText: { color: DARK },
-  postImage: { width: '100%', height: 320, backgroundColor: '#F3F4F6' },
-  brandBanner: { width: '100%', height: 240, backgroundColor: '#052E16', justifyContent: 'center', alignItems: 'center' },
-  brandBannerText: { fontSize: 96, fontWeight: '900', color: '#4ADE80' },
-  welcomeBox: { margin: 12, padding: 36, backgroundColor: '#F9FAFB', borderRadius: 12, alignItems: 'center' },
+  postImage: { width: '100%', height: 340, resizeMode: 'cover' },
+  welcomeBox: { width: '100%', height: 220, backgroundColor: '#F0FDF4', justifyContent: 'center', alignItems: 'center' },
   welcomeTitle: { fontSize: 22, fontWeight: '800', color: GREEN },
   welcomeSub: { fontSize: 14, color: GRAY, marginTop: 4 },
-  musicTag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingTop: 8 },
+  brandBanner: { width: '100%', height: 220, backgroundColor: GREEN, justifyContent: 'center', alignItems: 'center' },
+  brandBannerText: { fontSize: 72, fontWeight: '900', color: '#FFFFFF' },
+  musicTag: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingTop: 8, gap: 6 },
   musicTagText: { fontSize: 12, color: GREEN, fontWeight: '600' },
   actionsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10 },
   leftActions: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  captionBox: { paddingHorizontal: 12 },
-  likesText: { fontWeight: '700', color: DARK, fontSize: 13, marginBottom: 2 },
-  captionText: { fontSize: 13, color: DARK },
+  captionBox: { paddingHorizontal: 12, paddingBottom: 12 },
+  likesText: { fontSize: 13, fontWeight: '700', color: DARK, marginBottom: 4 },
+  captionText: { fontSize: 14, color: DARK },
   uploadContainer: { padding: 16 },
-  sectionTitle: { fontSize: 20, fontWeight: '800', color: DARK, marginBottom: 14 },
-  imagePickerBox: { height: 220, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: GREEN, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F0FDF4', overflow: 'hidden' },
-  pickedPreview: { width: '100%', height: '100%' },
-  pickLabel: { marginTop: 8, color: GREEN, fontWeight: '600' },
-  captionInput: { borderWidth: 1, borderColor: BORDER, borderRadius: 10, padding: 12, marginTop: 14, minHeight: 80, color: DARK, textAlignVertical: 'top' },
-  musicPickerBtn: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: BORDER, borderRadius: 10, padding: 12, marginTop: 12, backgroundColor: '#F9FAFB' },
-  musicPickerText: { flex: 1, color: DARK, fontWeight: '600' },
-  publishBtn: { backgroundColor: GREEN, borderRadius: 10, paddingVertical: 14, alignItems: 'center', marginTop: 18 },
-  publishBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 16 },
+  sectionTitle: { fontSize: 20, fontWeight: '800', color: DARK, marginBottom: 16 },
+  imagePickerBox: { width: '100%', height: 240, borderRadius: 12, borderWidth: 1.5, borderColor: BORDER, borderStyle: 'dashed', justifyContent: 'center', alignItems: 'center', backgroundColor: '#F9FAFB', marginBottom: 16, overflow: 'hidden' },
+  pickedPreview: { width: '100%', height: '100%', resizeMode: 'cover' },
+  pickLabel: { fontSize: 14, color: GREEN, fontWeight: '600', marginTop: 8 },
+  captionInput: { borderWidth: 1, borderColor: BORDER, borderRadius: 10, padding: 12, minHeight: 80, textAlignVertical: 'top', color: DARK, fontSize: 14, marginBottom: 14 },
+  musicPickerBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: BORDER, borderRadius: 10, padding: 14, marginBottom: 16, backgroundColor: '#F9FAFB' },
+  musicPickerText: { flex: 1, marginLeft: 10, color: DARK, fontSize: 14, fontWeight: '500' },
+  publishBtn: { backgroundColor: GREEN, paddingVertical: 14, borderRadius: 10, alignItems: 'center' },
+  publishBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
   reelsContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
-  reelsTitle: { fontSize: 22, fontWeight: '800', color: DARK, marginTop: 10 },
-  reelsSub: { fontSize: 14, color: GRAY, textAlign: 'center', marginTop: 6, marginBottom: 16 },
-  msgBubble: { padding: 12, borderRadius: 14, maxWidth: '80%', marginBottom: 8 },
+  reelsTitle: { fontSize: 22, fontWeight: '800', color: DARK, marginTop: 12 },
+  reelsSub: { fontSize: 14, color: GRAY, textAlign: 'center', marginTop: 6, marginBottom: 20 },
+  msgBubble: { maxWidth: '80%', padding: 12, borderRadius: 14, marginBottom: 10 },
   myMsg: { alignSelf: 'flex-end', backgroundColor: GREEN },
   otherMsg: { alignSelf: 'flex-start', backgroundColor: '#F3F4F6' },
-  msgText: { color: DARK, fontSize: 14 },
-  chatInputRow: { flexDirection: 'row', padding: 10, borderTopWidth: 1, borderTopColor: BORDER, alignItems: 'center', gap: 8 },
-  chatInput: { flex: 1, borderWidth: 1, borderColor: BORDER, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, color: DARK },
+  msgText: { fontSize: 14, color: DARK },
+  chatInputRow: { flexDirection: 'row', alignItems: 'center', padding: 10, borderTopWidth: 1, borderTopColor: BORDER },
+  chatInput: { flex: 1, borderWidth: 1, borderColor: BORDER, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, color: DARK, marginRight: 8 },
   sendBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: GREEN, justifyContent: 'center', alignItems: 'center' },
-  profileContainer: { flex: 1, alignItems: 'center', paddingTop: 40 },
-  profileAvatar: { width: 88, height: 88, borderRadius: 44, backgroundColor: '#DCFCE7', justifyContent: 'center', alignItems: 'center' },
-  profileAvatarText: { fontSize: 36, fontWeight: '800', color: GREEN },
-  profileName: { fontSize: 22, fontWeight: '800', color: DARK, marginTop: 12 },
-  profileBio: { fontSize: 14, color: GRAY, marginTop: 4 },
-  statsRow: { flexDirection: 'row', gap: 28, marginTop: 24 },
+  profileContainer: { flex: 1, alignItems: 'center', paddingTop: 40, paddingHorizontal: 20 },
+  profileAvatar: { width: 88, height: 88, borderRadius: 44, backgroundColor: GREEN, justifyContent: 'center', alignItems: 'center', marginBottom: 12 },
+  profileAvatarText: { fontSize: 36, fontWeight: '800', color: '#FFFFFF' },
+  profileName: { fontSize: 22, fontWeight: '800', color: DARK },
+  profileBio: { fontSize: 14, color: GRAY, marginTop: 4, marginBottom: 24 },
+  statsRow: { flexDirection: 'row', width: '100%', justifyContent: 'space-around', paddingVertical: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: BORDER },
   statBox: { alignItems: 'center' },
-  statNum: { fontSize: 18, fontWeight: '800', color: DARK },
-  statLabel: { fontSize: 12, color: GRAY },
-  bottomNav: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: BORDER, backgroundColor: '#FFFFFF' },
-  navItem: { alignItems: 'center' },
-  navLabel: { fontSize: 11, color: GRAY, marginTop: 2 },
+  statNum: { fontSize: 20, fontWeight: '800', color: DARK },
+  statLabel: { fontSize: 12, color: GRAY, marginTop: 2 },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  modalSheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 16, maxHeight: '65%' },
+  modalSheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, maxHeight: '60%' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   modalTitle: { fontSize: 18, fontWeight: '700', color: DARK },
   musicRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: BORDER },
   musicTitle: { fontSize: 15, fontWeight: '600', color: DARK },
   musicArtist: { fontSize: 12, color: GRAY },
+  bottomNav: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: BORDER, backgroundColor: '#FFFFFF' },
+  navItem: { alignItems: 'center' },
+  navLabel: { fontSize: 10, color: GRAY, marginTop: 2 },
 });
